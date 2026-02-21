@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>テニス分析アプリ</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+</head>
+<body>
+
+    <div class="container" id="captureArea">
+        <header>
+            <h1>テニス試合分析アプリ</h1>
+            <div>
+                <button id="showHelpBtn" class="header-button">使い方</button>
+                <button id="showHistoryBtn" class="header-button">試合履歴</button>
+            </div>
+        </header>
+
+        <div class="match-info-display">
+            <span id="displayDate"></span>
+            <span id="displayTournament"></span>
+            <span id="displayRound"></span>
+        </div>
+
+        <div class="card setup-card">
+            <h2 class="card-header">試合設定</h2>
+            <div class="settings-grid">
+                <div class="setting-full-width">
+                    <label for="tournamentName">大会名:</label>
+                    <input type="text" id="tournamentName" placeholder="例: ○○選手権大会">
+                </div>
+                <div>
+                    <label for="matchDate">日付:</label>
+                    <input type="date" id="matchDate">
+                </div>
+                <div>
+                    <label for="matchRound">回戦:</label>
+                    <input type="text" id="matchRound" placeholder="例: 1回戦">
+                </div>
+                <div>
+                    <label for="gameMode">モード:</label>
+                    <select id="gameMode">
+                        <option value="doubles" selected>ダブルス</option>
+                        <option value="singles">シングルス</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="gameCount">ゲーム数:</label>
+                    <select id="gameCount">
+                        <option value="1">1ゲームマッチ</option>
+                        <option value="3" selected>5ゲームマッチ (3先)</option>
+                        <option value="4">7ゲームマッチ (4先)</option>
+                        <option value="5">9ゲームマッチ (5先)</option>
+                    </select>
+                </div>
+                <div class="setting-full-width first-server-setting">
+                    <label>最初のサーバー:</label>
+                    <div class="server-select-group">
+                        <button id="selectServerA" class="server-select-btn active">ペアA</button>
+                        <button id="selectServerB" class="server-select-btn">ペアB</button>
+                    </div>
+                </div>
+                <div class="final-game-setting">
+                    <input type="checkbox" id="startWithFinalGame">
+                    <label for="startWithFinalGame">ファイナルゲームから開始</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="card scoreboard-card">
+            <div class="pair-column">
+                <input type="text" id="pairA_name" class="pair-name-input" value="ペアA">
+                <div class="player-input-group">
+                    <div class="player-wrapper">
+                        <input type="text" id="playerA1_name" class="player-name-input" value="A">
+                        <select id="playerA1_hand" class="hand-select">
+                            <option value="right">右</option>
+                            <option value="left">左</option>
+                        </select>
+                        <div class="role-indicator" id="role_A1"></div>
+                    </div>
+                    <div class="player-wrapper" id="playerA2_wrapper">
+                        <input type="text" id="playerA2_name" class="player-name-input" value="B">
+                        <select id="playerA2_hand" class="hand-select">
+                            <option value="right">右</option>
+                            <option value="left">左</option>
+                        </select>
+                        <div class="role-indicator" id="role_A2"></div>
+                    </div>
+                </div>
+                <div class="score-display">
+                    <div class="game-score" id="pairA_games">0</div>
+                    <div class="point-score" id="pairA_points">0</div>
+                </div>
+            </div>
+            <button id="swapButton" class="center-divider">VS</button>
+            <div class="pair-column">
+                 <input type="text" id="pairB_name" class="pair-name-input" value="ペアB">
+                 <div class="player-input-group">
+                    <div class="player-wrapper">
+                        <input type="text" id="playerB1_name" class="player-name-input" value="C">
+                        <select id="playerB1_hand" class="hand-select">
+                            <option value="right">右</option>
+                            <option value="left">左</option>
+                        </select>
+                        <div class="role-indicator" id="role_B1"></div>
+                    </div>
+                    <div class="player-wrapper" id="playerB2_wrapper">
+                        <input type="text" id="playerB2_name" class="player-name-input" value="D">
+                        <select id="playerB2_hand" class="hand-select">
+                            <option value="right">右</option>
+                            <option value="left">左</option>
+                        </select>
+                        <div class="role-indicator" id="role_B2"></div>
+                    </div>
+                </div>
+                <div class="score-display">
+                    <div class="game-score" id="pairB_games">0</div>
+                    <div class="point-score" id="pairB_points">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card game-scores-card">
+            <h2 class="card-header">ゲームスコア</h2>
+            <div id="gameScoresDisplay" class="game-scores-container">
+                <!-- JavaScriptによってゲームスコアがここに表示されます -->
+            </div>
+        </div>
+        
+        <div class="card point-controls-card">
+            <h2 class="card-header" id="pointStatus"></h2>
+            <div id="courtChangeMessage" class="court-change-message"></div>
+            <div id="pointControls" class="point-controls">
+                <div id="serveControls" class="control-group">
+                    <button id="firstServeInBtn" class="point-ctrl-btn serve-in">サーブ IN</button>
+                    <button id="faultBtn" class="point-ctrl-btn fault">フォルト</button>
+                    <button id="letBtn" class="point-ctrl-btn let">レット</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="winner-display" class="winner-display"></div>
+
+        <footer>
+            <button id="undoButton" class="control-button undo-btn">やり直し</button>
+            <button id="showAnalysisBtn" class="control-button analysis-btn" style="display: none;">分析結果</button>
+            <button id="saveImageButton" class="control-button save-btn">画像保存</button>
+            <button id="resetButton" class="control-button">新しい試合</button>
+        </footer>
+    </div>
+
+    <div id="pointResultModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">ポイントの結果は？</h2>
+            <div id="modalContentWrapper"></div>
+            <button id="modalCancelBtn" class="modal-close-btn">キャンセル</button>
+        </div>
+    </div>
+
+    <div id="analysisModal" class="modal">
+        <div class="modal-content large">
+            <span class="close-btn" id="closeAnalysisModal">&times;</span>
+            <h2>試合分析レポート</h2>
+            
+            <div id="analysisMatchInfo" class="analysis-match-info"></div>
+            
+            <div class="analysis-options">
+                <label for="gameSelector">分析対象:</label>
+                <select id="gameSelector"></select>
+            </div>
+
+            <div class="tab-container">
+                <button class="tab-btn active" data-tab="pair">ペア別</button>
+                <button class="tab-btn" data-tab="individual">個人別</button>
+                <button class="tab-btn" data-tab="timeline">得点経過</button>
+            </div>
+            <div id="tab-content-pair" class="tab-content active">
+                <div class="analysis-grid">
+                    <div class="analysis-column" id="analysis-pair-A"></div>
+                    <div class="analysis-column" id="analysis-pair-B"></div>
+                </div>
+            </div>
+            <div id="tab-content-individual" class="tab-content">
+                <div class="analysis-grid individual-grid" id="individualGrid"></div>
+            </div>
+            <div id="tab-content-timeline" class="tab-content">
+                <div id="scoreTimelineContainer" class="score-timeline-container">
+                    <!-- JavaScriptによって得点経過がここに表示されます -->
+                </div>
+                <div class="timeline-save-footer">
+                    <button id="saveTimelineImageButton" class="control-button save-btn">この得点経過を画像保存</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="saveAnalysisImageButton" class="control-button save-btn">この結果を画像保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="historyModal" class="modal">
+        <div class="modal-content large">
+            <span class="close-btn" id="closeHistoryModal">&times;</span>
+            <h2>試合履歴</h2>
+            <div class="history-controls">
+                <label><input type="checkbox" id="selectAllHistory"> 全て選択</label>
+            </div>
+            <div id="historyList"></div>
+            <div class="modal-footer history-footer">
+                <button id="exportSelectedHistoryBtn" class="control-button save-btn">選択してエクスポート</button>
+                <button id="deleteSelectedHistoryBtn" class="control-button danger-btn">選択して削除</button>
+                <hr>
+                <button id="exportHistoryBtn" class="control-button save-btn">全件エクスポート</button>
+                <button id="importHistoryBtn" class="control-button analysis-btn">インポート</button>
+                <input type="file" id="importFile" style="display: none;" accept=".csv">
+                <button id="clearHistoryBtn" class="control-button danger-btn">全件削除</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="helpModal" class="modal">
+        <div class="modal-content large">
+            <span class="close-btn" id="closeHelpModal">&times;</span>
+            <h2>アプリの使い方</h2>
+            <div class="help-content">
+                <div class="help-section">
+                    <h3>1. 試合設定</h3>
+                    <ul>
+                        <li>大会名や日付、試合形式などを設定します。設定は試合中いつでも変更可能です。</li>
+                        <li><strong>最初のサーバー:</strong> どちらのペアからサーブを始めるかを選択します。試合開始前に設定してください。</li>
+                        <li><strong>モード:</strong> シングルスかダブルスかを選択します。ダブルスにすると選手入力欄が4人分表示されます。</li>
+                    </ul>
+                </div>
+                <div class="help-section">
+                    <h3>2. スコアボードと選手名</h3>
+                    <ul>
+                        <li><strong>ペア名:</strong> ペア名を入力します。「ペアA」がコート奥（Far Side）、「ペアB」がコート手前（Near Side）でゲームを開始するよう入力してください。ダブルスの場合、<code>選手1/選手2</code> のように入力すると、下の選手名も自動で更新されます。</li>
+                        <li><strong>選手名:</strong> 各プレーヤーの名前を入力します。</li>
+                        <li><strong>利き腕:</strong> 各選手の利き腕を「右/左」で選択します。</li>
+                        <li><strong>VSボタン:</strong> 中央の「VS」ボタンをクリックすると、ペアAとペアBの「名前」と「選手名」だけを入れ替えることができます（スコアや履歴はそのままです）。</li>
+                    </ul>
+                </div>
+                <div class="help-section">
+                    <h3>3. ポイント入力</h3>
+                    <p>ポイントが決着したら、<code>サーブ IN</code>ボタンを押して入力モーダルを開きます。</p>
+                    <ol>
+                        <li><strong>選手を選択:</strong> ポイントの決着に直接関与した選手を選びます。</li>
+                        <li><strong>プレーの種類を選択:</strong>
+                            <ul>
+                                <li>ラリー中のプレーだった場合は<code>フォアハンド</code> <code>バックハンド</code> <code>スマッシュ</code>のいずれかを選択します。</li>
+                                <li>サービスエースやレシーブミスの場合は、対応するボタンを直接選択します。</li>
+                            </ul>
+                        </li>
+                        <li><strong>結果を選択:</strong> ポイントを取ったプレーか、ミスだったかを選択します。</li>
+                        <li><strong>コースを選択 (ウィナーの場合):</strong> ポイントを取ったプレーの場合、6分割されたコート図が表示されるので、ボールが着弾したコースを選択します。</li>
+                    </ol>
+                </div>
+                <div class="help-section">
+                    <h3>4. 分析と保存</h3>
+                    <ul>
+                        <li><strong>分析結果:</strong> 試合終了後、または試合中にこのボタンを押すと分析レポートが表示されます。「ペア別」「個人別」「得点経過」のタブで表示を切り替えられます。</li>
+                        <li><strong>画像保存:</strong>
+                            <ul>
+                                <li>メイン画面の<code>画像保存</code>ボタン: 現在表示されているスコアボード全体を画像として保存します。</li>
+                                <li>分析モーダルの<code>この結果を画像保存</code>ボタン: 分析モーダル全体を画像として保存します。</li>
+                                <li>得点経過タブの<code>この得点経過を画像保存</code>ボタン: 長い得点経過もすべて1枚の画像として保存します。</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                 <div class="help-section">
+                    <h3>5. その他の機能</h3>
+                    <ul>
+                        <li><strong>やり直し:</strong> 直前の操作を1つ取り消します。ポイント入力だけでなく、名前の変更なども元に戻せます。</li>
+                        <li><strong>試合履歴:</strong> 過去に記録した試合の一覧を表示します。<code>この試合を復元</code>ボタンで、過去の試合を途中から再開できます。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
